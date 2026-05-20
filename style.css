@@ -1,0 +1,398 @@
+/* ===== カラーパレット ===== */
+:root {
+  --bg1:       #FFF6E6;   /* 薄ベージュ */
+  --bg2:       #FFE9D6;
+  --accent:    #F2A6B5;   /* パステルピンク */
+  --accent2:   #B8E0D2;   /* ミントグリーン */
+  --accent3:   #FFD89A;   /* ハニーイエロー */
+  --accent4:   #C7B8EA;   /* ラベンダー */
+  --text:      #6B4226;
+  --text-soft: #B08C6E;
+  --shadow:    rgba(170, 120, 80, 0.20);
+  --radius:    18px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'Kosugi Maru', 'Fredoka', 'Hiragino Maru Gothic Pro', sans-serif;
+  color: var(--text);
+  user-select: none;
+  /* パッチワーク風背景：ストライプを優しく重ねる */
+  background:
+    radial-gradient(circle at 20% 20%, rgba(242,166,181,.18), transparent 40%),
+    radial-gradient(circle at 80% 30%, rgba(184,224,210,.22), transparent 40%),
+    radial-gradient(circle at 60% 80%, rgba(255,216,154,.22), transparent 45%),
+    radial-gradient(circle at 30% 75%, rgba(199,184,234,.20), transparent 40%),
+    repeating-linear-gradient( 45deg, rgba(255,255,255,.35) 0 8px, transparent 8px 16px),
+    linear-gradient(135deg, var(--bg1), var(--bg2));
+}
+
+#app {
+  width: 100%; height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ===== トップバー ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(6px);
+  border-bottom: 3px dashed rgba(242,166,181,.45);
+  flex-shrink: 0;
+}
+.game-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-shadow: 1px 1px 0 white;
+}
+.title-sub {
+  font-size: 14px;
+  color: var(--text-soft);
+  margin-left: 6px;
+}
+.controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.progress {
+  font-size: 16px;
+  font-weight: 700;
+  background: white;
+  padding: 6px 14px;
+  border-radius: 50px;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  box-shadow: 0 2px 6px var(--shadow);
+}
+
+/* ===== ボタン ===== */
+.btn {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  background: white;
+  color: var(--text);
+  box-shadow: 0 3px 0 rgba(0,0,0,0.08), 0 4px 10px var(--shadow);
+  transition: transform .12s, box-shadow .12s;
+}
+.btn:hover  { transform: translateY(-2px); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.08); }
+.btn.primary {
+  background: linear-gradient(135deg, var(--accent), #F8C4CD);
+  color: white;
+}
+.btn.icon {
+  padding: 8px 12px;
+  font-size: 18px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn.big {
+  font-size: 20px;
+  padding: 14px 30px;
+}
+
+/* ===== プレイエリア ===== */
+#play-area {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 16px;
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.zone {
+  position: relative;
+  background: rgba(255,255,255,.55);
+  border: 4px dashed rgba(242,166,181,.55);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px var(--shadow);
+  overflow: hidden;
+}
+.zone-label {
+  position: absolute;
+  top: 8px; left: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-soft);
+  background: white;
+  padding: 3px 10px;
+  border-radius: 50px;
+  box-shadow: 0 2px 4px var(--shadow);
+  z-index: 2;
+}
+
+/* 完成枠 */
+.frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.35) 0 6px, transparent 6px 12px),
+    rgba(255,255,255,.55);
+}
+#frame-preview {
+  max-width: 95%;
+  max-height: 90%;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.15);
+  transition: opacity .8s;
+}
+.frame.playing #frame-preview {
+  opacity: 0.12;       /* お手本は薄く残す */
+  filter: saturate(.6);
+}
+#grid-lines {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 8px;
+  display: none;
+}
+.frame.playing #grid-lines {
+  display: block;
+  background-image:
+    linear-gradient(to right, rgba(170,120,80,.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(170,120,80,.25) 1px, transparent 1px);
+}
+
+/* ===== ピース ===== */
+#pieces-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.piece {
+  position: absolute;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  cursor: grab;
+  pointer-events: auto;
+  border-radius: 4px;
+  box-shadow:
+    0 2px 0 rgba(0,0,0,.10),
+    0 4px 10px rgba(0,0,0,.18),
+    inset 0 0 0 1px rgba(255,255,255,.3);
+  transition: transform .25s ease, filter .15s;
+  touch-action: none;
+  will-change: transform, left, top;
+}
+.piece:hover { filter: brightness(1.05); }
+.piece.dragging {
+  cursor: grabbing;
+  z-index: 999;
+  filter: brightness(1.1) drop-shadow(0 8px 16px rgba(0,0,0,.25));
+  transform: scale(1.08) rotate(0deg) !important;
+}
+.piece.placed {
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.2);
+  cursor: default;
+  pointer-events: none;
+}
+.piece.snapping {
+  animation: snapBounce .35s ease-out;
+}
+@keyframes snapBounce {
+  0%   { transform: scale(1.15); }
+  60%  { transform: scale(0.94); }
+  100% { transform: scale(1.0); }
+}
+
+/* ピース置き場の見た目 */
+.tray {
+  background:
+    repeating-linear-gradient(0deg,  rgba(184,224,210,.18) 0 8px, transparent 8px 16px),
+    repeating-linear-gradient(90deg, rgba(255,216,154,.18) 0 8px, transparent 8px 16px),
+    rgba(255,255,255,.55);
+}
+
+/* ===== 完成メッセージ ===== */
+.complete-msg {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  background: rgba(255,238,220,.55);
+  backdrop-filter: blur(4px);
+  animation: fadeIn .5s ease-out;
+}
+.complete-card {
+  background: white;
+  border-radius: 28px;
+  padding: 30px 50px;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+  border: 6px solid var(--accent);
+  animation: cardPop .6s cubic-bezier(.5,1.6,.5,1);
+}
+.complete-card h2 {
+  font-family: 'Fredoka', 'Kosugi Maru', sans-serif;
+  font-size: 64px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #F2A6B5, #FFD89A, #B8E0D2, #C7B8EA);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientShift 3s ease-in-out infinite;
+  letter-spacing: .04em;
+}
+.complete-card p {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 12px 0 24px;
+}
+@keyframes cardPop {
+  0%   { opacity: 0; transform: scale(0.5) rotate(-6deg); }
+  60%  { opacity: 1; transform: scale(1.05) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; } to { opacity: 1; }
+}
+
+/* ===== 画像ピッカー ===== */
+.picker-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 240, 220, .75);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+  animation: fadeIn .3s ease-out;
+}
+.picker-overlay.hidden { display: none; }
+.picker-card {
+  background: white;
+  border-radius: 28px;
+  padding: 28px 32px;
+  width: min(720px, 92vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 16px 50px rgba(0,0,0,.25);
+  border: 6px solid var(--accent);
+  text-align: center;
+  animation: cardPop .5s cubic-bezier(.5,1.6,.5,1);
+}
+.picker-title {
+  font-family: 'Fredoka', 'Kosugi Maru', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 18px;
+}
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.picker-tile {
+  position: relative;
+  cursor: pointer;
+  background: white;
+  border: 4px solid transparent;
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  box-shadow: 0 4px 12px var(--shadow);
+  transition: transform .18s, border-color .18s, box-shadow .18s;
+}
+.picker-tile:hover {
+  transform: translateY(-4px) scale(1.03);
+  border-color: var(--accent);
+  box-shadow: 0 8px 22px rgba(242,166,181,.45);
+}
+.picker-tile:active { transform: scale(.96); }
+.picker-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.picker-tile-label {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  background: linear-gradient(transparent, rgba(0,0,0,.55));
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 18px 8px 6px;
+  text-align: center;
+  pointer-events: none;
+}
+.picker-tile.upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--accent3), var(--accent2));
+  color: white;
+  font-size: 18px;
+  font-weight: 700;
+}
+.picker-tile.upload .upload-icon {
+  font-size: 44px;
+  display: block;
+  margin-bottom: 6px;
+}
+.picker-tile.upload .upload-content {
+  text-align: center;
+  text-shadow: 1px 1px 2px rgba(0,0,0,.2);
+}
+.picker-hint {
+  font-size: 14px;
+  color: var(--text-soft);
+  margin-bottom: 12px;
+}
+.picker-close {
+  margin-top: 6px;
+}
+
+/* ===== 紙吹雪 ===== */
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1500;
+}
+
+/* ===== ユーティリティ ===== */
+.hidden { display: none !important; }
+
+/* ===== レスポンシブ ===== */
+@media (max-width: 800px) {
+  .game-title { font-size: 18px; }
+  .title-sub { display: none; }
+  .controls .btn { padding: 6px 10px; font-size: 13px; }
+  #play-area {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+}

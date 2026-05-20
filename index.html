@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧩 かわいいジグソーパズル</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Kosugi+Maru&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <h1 class="game-title">🧩 ジグソーパズル <span class="title-sub">7 × 7</span></h1>
+      <div class="controls">
+        <span id="progress" class="progress">0 / 49</span>
+        <button id="start-btn"   class="btn primary">▶ スタート</button>
+        <button id="reset-btn"   class="btn">↻ リセット</button>
+        <button id="picker-btn"  class="btn icon" title="絵をえらぶ">🖼️</button>
+        <button id="mute-btn"    class="btn icon" title="おと">🔊</button>
+        <input type="file" id="img-input" accept="image/*" hidden>
+      </div>
+    </header>
+
+    <div id="play-area">
+      <!-- ピース置き場 -->
+      <div id="tray" class="zone tray">
+        <span class="zone-label">🎁 ピース</span>
+      </div>
+
+      <!-- 完成枠 -->
+      <div id="frame" class="zone frame">
+        <span class="zone-label">✨ ここに合わせよう</span>
+        <img id="frame-preview" alt="お手本">
+        <div id="grid-lines"></div>
+      </div>
+
+      <!-- ピース描画レイヤー（絶対配置） -->
+      <div id="pieces-layer"></div>
+    </div>
+
+    <!-- 完成メッセージ -->
+    <div id="complete-msg" class="complete-msg hidden">
+      <div class="complete-card">
+        <h2>Complete!</h2>
+        <p>パズル かんせい！🎉</p>
+        <button id="play-again" class="btn primary big">もう一度あそぶ ♪</button>
+      </div>
+    </div>
+
+    <!-- 画像ピッカー -->
+    <div id="image-picker" class="picker-overlay">
+      <div class="picker-card">
+        <h2 class="picker-title">🎨 どのえでパズルする？</h2>
+        <div id="picker-grid" class="picker-grid"></div>
+        <p class="picker-hint">えをタッチしてえらんでね♪</p>
+        <button id="picker-close" class="btn picker-close hidden">✕ とじる</button>
+      </div>
+    </div>
+
+    <!-- 紙吹雪Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
